@@ -1,0 +1,75 @@
+---
+type IconName = "leaf" | "beaker" | "fork";
+interface Step {
+  number: string;
+  title: string;
+  body: string;
+  meta: string;
+  glyph: string;
+}
+
+const steps: Step[] = [
+  {
+    number: "01",
+    title: "Sit",
+    body:
+      "Forty-five minutes with a registered dietitian. We talk goals, bloods, the real shape of your mornings. No across-a-desk distance.",
+    meta: "Duration · 45 min",
+    glyph: "↓",
+  },
+  {
+    number: "02",
+    title: "Map",
+    body:
+      "A month of breakfasts written for your numbers. Tailored to your glucose curve, your appetite, the train you have to catch.",
+    meta: "Output · One prescription",
+    glyph: "↓",
+  },
+  {
+    number: "03",
+    title: "Eat",
+    body:
+      "Show up before work. Your dietitian's plan is on the pass. You taste the protocol, not the compromise — and start the habit on day one.",
+    meta: "First plate · On us",
+    glyph: "●",
+  },
+];
+---
+
+<section class="bg-paper border-y border-rule">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-16 md:py-24">
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-8 mb-12 md:mb-16">
+      <div class="md:col-span-5">
+        <div class="flex items-center gap-3 text-label-caps text-ink-soft mb-4">
+          
+          <span>The method</span>
+        </div>
+        <h2 class="text-display-lg text-ink leading-[1]">Three steps.<br />One month of breakfasts.</h2>
+      </div>
+      <div class="md:col-span-6 md:col-start-7 flex items-end">
+        <p class="text-body-lg text-ink-soft max-w-md">
+          Most nutrition plans live in PDFs. Ours live on a plate, cooked by the people who wrote them. No tracking app, no homework, no guilt about your 11am snack.
+        </p>
+      </div>
+    </div>
+
+    <ol class="grid grid-cols-1 md:grid-cols-3 border-t border-rule" role="list">
+      {steps.map((s, i) => (
+        <li class:list={[
+          "group relative py-8 md:py-10 px-1 md:px-8 animate-fade-up",
+          `delay-${(i + 1) * 100}`,
+          i < 2 ? "md:border-r border-rule" : "",
+          "border-b md:border-b-0 border-rule",
+        ]}>
+          <div class="flex items-baseline justify-between mb-6">
+            <span class="font-mono text-clinical-data text-rx tracking-wider">{s.number}</span>
+            <span class="text-label-caps text-ink-soft">Step {s.number}</span>
+          </div>
+          <h3 class="text-display-md text-ink mb-3 leading-[0.95]">{s.title}.</h3>
+          <p class="text-body-md text-ink-soft leading-relaxed mb-5">{s.body}</p>
+          <div class="text-label-caps text-ink-soft hr-ink pt-3">{s.meta}</div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

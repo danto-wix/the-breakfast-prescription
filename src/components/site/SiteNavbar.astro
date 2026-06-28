@@ -1,0 +1,96 @@
+---
+import { BUSINESS_NAME, NAV_LINKS } from "../../utils/constants";
+
+interface Props {
+  activePath?: string;
+}
+const { activePath = "/" } = Astro.props;
+
+function isActive(href: string) {
+  if (href === "/") return activePath === "/";
+  return activePath.startsWith(href);
+}
+---
+
+<header class="sticky top-0 z-40 w-full bg-paper/95 backdrop-blur-md border-b border-rule">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+    <div class="flex justify-between items-center h-14 md:h-16 gap-6">
+      <a href="/" class="flex items-baseline gap-2 group">
+        
+        <span class="font-display text-ink font-semibold text-[19px] md:text-[21px] tracking-tight whitespace-nowrap">
+          The Breakfast Prescription
+        </span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-7" aria-label="Primary">
+        {NAV_LINKS.map((link) => (
+          <a
+            href={link.href}
+            class={`text-body-sm tracking-tight transition-colors ${
+              isActive(link.href)
+                ? "text-ink font-semibold underline underline-offset-[6px] decoration-2 decoration-rx"
+                : "text-ink-soft hover:text-ink"
+            }`}
+            aria-current={isActive(link.href) ? "page" : undefined}
+          >
+            {link.label}
+          </a>
+        ))}
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <a
+          href="/book"
+          class="hidden sm:inline-flex items-center gap-2 bg-ink text-on-dark px-4 md:px-5 py-2 text-label-caps border border-ink hover:bg-rx hover:border-rx transition-colors"
+        >
+          
+          Book consult
+        </a>
+        <button
+          type="button"
+          class="md:hidden inline-flex items-center justify-center w-10 h-10 text-ink hover:bg-paper-2 focus-visible:outline-2 focus-visible:outline-rx"
+          aria-label="Open menu"
+          data-mobile-toggle
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="7" x2="21" y2="7"></line><line x1="3" y1="13" x2="21" y2="13"></line><line x1="3" y1="19" x2="21" y2="19"></line></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div
+    class="md:hidden hidden border-t border-rule bg-card"
+    data-mobile-menu
+    id="mobile-menu"
+  >
+    <nav class="px-4 py-3 flex flex-col gap-1" aria-label="Mobile">
+      {NAV_LINKS.map((link) => (
+        <a
+          href={link.href}
+          class={`py-3 px-3 text-body-md ${
+            isActive(link.href) ? "text-rx font-semibold border-l-2 border-rx pl-3" : "text-ink hover:bg-paper-2"
+          }`}
+        >
+          {link.label}
+        </a>
+      ))}
+      <a
+        href="/book"
+        class="mt-2 bg-ink text-on-dark text-center py-3 text-label-caps"
+      >
+        Book consult
+      </a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const toggle = document.querySelector("[data-mobile-toggle]");
+  const menu = document.querySelector<HTMLElement>("[data-mobile-menu]");
+  if (toggle && menu) {
+    toggle.addEventListener("click", () => {
+      const open = menu.classList.toggle("hidden");
+      toggle.setAttribute("aria-expanded", String(!open));
+    });
+  }
+</script>

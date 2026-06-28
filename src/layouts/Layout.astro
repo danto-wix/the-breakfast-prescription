@@ -1,0 +1,94 @@
+---
+import "../styles/global.css";
+import Navbar from "../components/site/SiteNavbar.astro";
+import SiteFooter from "../components/site/SiteFooter.astro";
+import MobileBookBar from "../components/site/MobileBookBar.astro";
+import { BUSINESS_NAME, BUSINESS_TAGLINE } from "../utils/constants";
+
+interface Props {
+  title?: string;
+  description?: string;
+  activePath?: string;
+  bodyClass?: string;
+  showMobileBookBar?: boolean;
+  /** Preload this image as the LCP candidate. */
+  heroImage?: string;
+  /** Optional responsive srcset for the LCP image. */
+  heroImageSrcset?: string;
+  heroImageSizes?: string;
+}
+
+const {
+  title,
+  description = "Melbourne dietitian-run cafe pairing a one-on-one nutrition consult with a month of breakfasts cooked to your plan.",
+  activePath = Astro.url.pathname,
+  bodyClass = "",
+  showMobileBookBar = true,
+  heroImage,
+  heroImageSrcset,
+  heroImageSizes,
+} = Astro.props;
+
+const pageTitle = title ? `${title} — ${BUSINESS_NAME}` : `${BUSINESS_NAME} — ${BUSINESS_TAGLINE}`;
+
+// Type system: Outfit (display + body) · JetBrains Mono (clinical data) · Caveat (handwritten hero annotations only)
+const fontHref =
+  "https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Caveat:wght@500;600;700&display=swap";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="theme-color" content="#386641" />
+    <meta name="description" content={description} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+
+    {/* Preconnect to font + image origins to remove DNS/TLS from the LCP path */}
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://images.unsplash.com" crossorigin />
+    <link rel="dns-prefetch" href="https://images.unsplash.com" />
+
+    {/* LCP image preload (only when the page declares one) */}
+    {heroImage && (
+      <link
+        rel="preload"
+        as="image"
+        href={heroImage}
+        imagesrcset={heroImageSrcset}
+        imagesizes={heroImageSizes}
+        fetchpriority="high"
+      />
+    )}
+
+    {/* Fonts: non-blocking swap. The print-media trick prevents font CSS from blocking render. */}
+    <link rel="preload" as="style" href={fontHref} />
+    <link rel="stylesheet" href={fontHref} media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href={fontHref} /></noscript>
+
+    <title>{pageTitle}</title>
+    <slot name="head" />
+  </head>
+  <body class={`min-h-screen flex flex-col bg-background text-text ${bodyClass}`}>
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:bg-primary focus:text-on-primary focus:px-4 focus:py-2 focus:rounded-md"
+    >Skip to content</a>
+
+    <Navbar activePath={activePath} />
+
+    <main id="main" class="flex-1 pb-24 md:pb-0">
+      <slot />
+    </main>
+
+    <SiteFooter />
+
+    {showMobileBookBar && <MobileBookBar />}
+  </body>
+</html>

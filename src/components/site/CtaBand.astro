@@ -1,0 +1,55 @@
+---
+interface Props {
+  heading?: string;
+  body?: string;
+  cta?: string;
+  href?: string;
+  variant?: "default" | "primary";
+  rxNumber?: string;
+  rxLabel?: string;
+}
+const {
+  heading = "Ready to rewrite your mornings?",
+  body = "One consult turns into a month of breakfasts you look forward to. Book yours.",
+  cta = "Book your consult",
+  href = "/book",
+  variant = "default",
+  rxNumber = "06",
+  rxLabel = "Booking",
+} = Astro.props;
+
+const isPrimary = variant === "primary";
+---
+
+<section class={`border-y border-rule ${isPrimary ? "bg-ink text-on-dark" : "bg-paper-2"}`}>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-16 md:py-24 grid grid-cols-1 md:grid-cols-12 gap-8 items-end">
+    <div class="md:col-span-7">
+      <div class={`flex items-center gap-3 text-label-caps mb-5 ${isPrimary ? "text-on-dark/80" : "text-ink-soft"}`}>
+        
+        <span>{rxNumber}</span>
+        <span class={`block h-px w-12 ${isPrimary ? "bg-on-dark/40" : "bg-rule/60"}`}></span>
+        <span>{rxLabel}</span>
+      </div>
+      <h2 class={`text-display-md leading-tight ${isPrimary ? "text-on-dark" : "text-ink"}`}>
+        {heading}
+      </h2>
+    </div>
+
+    <div class="md:col-span-5 md:text-right">
+      <p class={`text-body-lg max-w-md md:ml-auto mb-6 ${isPrimary ? "text-on-dark/80" : "text-ink-soft"}`}>
+        {body}
+      </p>
+      <a
+        href={href}
+        class={`inline-flex items-center gap-2 px-7 py-3.5 text-label-caps transition-colors ${
+          isPrimary
+            ? "bg-rx text-on-dark hover:bg-on-dark hover:text-ink"
+            : "bg-ink text-on-dark hover:bg-rx"
+        }`}
+      >
+        
+        {cta}
+      </a>
+    </div>
+  </div>
+</section>

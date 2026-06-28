@@ -1,0 +1,100 @@
+---
+import Layout from "../layouts/Layout.astro";
+import HowItWorksSteps from "../components/site/HowItWorksSteps.astro";
+import CtaBand from "../components/site/CtaBand.astro";
+import RxEyebrow from "../components/site/RxEyebrow.astro";
+import { responsiveUnsplash } from "../lib/unsplash";
+
+const heroImg = responsiveUnsplash("https://images.unsplash.com/photo-1497935586351-b67a49e012bf", "feature");
+
+const serviceLd = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  serviceType: "Dietitian consultation with on-site breakfast program",
+  provider: { "@type": "CafeOrCoffeeShop", name: "The Breakfast Prescription" },
+  areaServed: { "@type": "City", name: "Melbourne" },
+  offers: {
+    "@type": "Offer",
+    price: "95",
+    priceCurrency: "AUD",
+    description: "Initial 45-minute consult with a registered dietitian",
+  },
+};
+---
+
+<Layout title="How it works" description="The consult-to-cafe model: meet a registered dietitian, get a month of breakfasts mapped to your plan.">
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(serviceLd)} />
+  </Fragment>
+
+  <section class="bg-paper border-b border-rule">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-12 md:py-20 grid grid-cols-1 md:grid-cols-12 gap-10 items-end">
+      <div class="md:col-span-7 flex flex-col gap-5">
+        <RxEyebrow number="02" label="Our method" />
+        <h1 class="text-display-xl text-ink leading-[0.9]">The clinic <span class="italic font-display">inside</span> a cafe.</h1>
+        <p class="text-body-lg text-ink-soft max-w-xl">
+          We've dismantled the sterile waiting room. Here, clinical dietetics meets Melbourne's cafe culture. Your consultation happens over a flat white, surrounded by the scent of fresh, therapeutic ingredients.
+        </p>
+      </div>
+      <div class="md:col-span-5">
+        <div class="border-2 border-ink p-1.5 bg-paper">
+          <div class="leaf-crop overflow-hidden">
+            <img
+              src={heroImg.src}
+              srcset={heroImg.srcset}
+              sizes={heroImg.sizes}
+              alt="A laptop notebook and an espresso on a warm wooden cafe table, soft morning light"
+              width="720"
+              height="540"
+              loading="eager"
+              decoding="async"
+              class="w-full h-[360px] md:h-[480px] object-cover"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <HowItWorksSteps />
+
+  <section class="bg-card border-b border-rule">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-10 py-16 md:py-24">
+      <RxEyebrow number="03" label="Origin" class="mb-8" />
+      <h2 class="text-display-lg text-ink leading-[1] mb-10">A beautiful plan she <span class="italic">never</span> followed.</h2>
+      <div class="space-y-6 text-body-lg text-ink-soft leading-relaxed">
+        <p>The Breakfast Prescription started because our founder watched her own dietitian write a beautiful plan she never followed. The advice was sound. The mornings were the problem.</p>
+        <p>Between a 7am alarm and a 9am meeting, nobody is weighing oats or balancing macros. So we moved the plan out of the PDF and onto a plate.</p>
+        <p>You sit with a registered dietitian, talk through your goals, your bloods, your real life. They map a month of breakfasts to that plan. Then you come in and eat them, cooked by the same people who wrote them.</p>
+        <p>The glucose-friendly pancakes that taste like real pancakes were the proof of concept — the dish that convinced us steady mornings don't have to taste like a compromise. A month later, most people have a breakfast habit instead of a resolution.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-paper border-b border-rule">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-16 md:py-24">
+      <RxEyebrow number="04" label="What you take home" class="mb-10 max-w-md" />
+      <div class="grid grid-cols-1 md:grid-cols-3 border-y border-rule divide-y md:divide-y-0 md:divide-x divide-rule">
+        {[
+          { lot: "001", title: "A real plan, not a PDF", body: "A monthly breakfast prescription mapped to your goals, your morning schedule, and what you'll actually eat." },
+          { lot: "002", title: "The dishes already cooked", body: "Show up before work. Your dietitian's plan is on the pass. No prep, no portioning, no compromise." },
+          { lot: "003", title: "Course-corrections weekly", body: "Quick check-ins on the floor — if something isn't landing, your dietitian swaps the plate." },
+        ].map((c) => (
+          <div class="p-7 md:p-10">
+            <div class="text-label-caps text-rx mb-4">Output {c.lot}</div>
+            <h3 class="text-headline-md text-ink mb-3 leading-tight">{c.title}</h3>
+            <p class="text-body-md text-ink-soft">{c.body}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <CtaBand
+    rxNumber="05"
+    rxLabel="Booking"
+    heading="Ready to rewrite your morning protocol?"
+    body="Begin with a comprehensive consultation. We'll be sitting on the floor, with the coffee on."
+    variant="primary"
+  />
+</Layout>

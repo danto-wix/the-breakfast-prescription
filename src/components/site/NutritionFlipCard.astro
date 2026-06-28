@@ -1,0 +1,112 @@
+---
+import type { Dish } from "../../data/dishes";
+import GlucoseCurve from "./GlucoseCurve.astro";
+import { responsiveUnsplash } from "../../lib/unsplash";
+
+interface Props {
+  dish: Dish;
+  index?: number;
+}
+const { dish, index = 0 } = Astro.props;
+
+const delayClass = `delay-${Math.min(((index % 4) + 1) * 100, 500)}`;
+const lotNumber = String(index + 1).padStart(2, "0");
+const img = responsiveUnsplash(dish.image, "card");
+---
+
+<div
+  class:list={[
+    "flip-card group cursor-pointer h-[480px] outline-none animate-fade-up",
+    delayClass,
+  ]}
+  tabindex="0"
+  role="button"
+  aria-pressed="false"
+  aria-label={`${dish.name} — tap to view nutrition breakdown`}
+  data-flip-card
+>
+  <div class="flip-card-inner">
+    <!-- FRONT — dish photo + script line -->
+    <div class="flip-card-front bg-card border border-rule flex flex-col">
+      <!-- Top ledger strip: Lot + price -->
+      <div class="flex items-center justify-between px-4 py-2 border-b border-rule">
+        <span class="text-label-caps text-ink-soft">Lot {lotNumber}</span>
+        <span class="text-clinical-data text-ink">A$ {dish.price.toFixed(2)}</span>
+      </div>
+
+      <div class="relative h-44 w-full overflow-hidden bg-paper-2">
+        <img
+          src={img.src}
+          srcset={img.srcset}
+          sizes={img.sizes}
+          alt={dish.imageAlt}
+          width="480"
+          height="320"
+          loading={index < 2 ? "eager" : "lazy"}
+          decoding="async"
+          class="w-full h-full object-cover"
+        />
+      </div>
+
+      <div class="px-4 py-3 border-b border-rule">
+        <GlucoseCurve variant="flat" label={false} class="opacity-80" />
+      </div>
+
+      <div class="flex flex-col flex-grow px-4 py-3">
+        <h3 class="text-headline-sm text-ink mb-1.5 leading-tight">{dish.name}</h3>
+        <p class="text-body-sm text-ink-soft mb-3 flex-grow">{dish.shortDescription}</p>
+        <div class="flex flex-wrap gap-1.5 mt-auto">
+          {dish.tags.slice(0, 2).map((t) => (
+            <span class:list={["stamp", t === "House Miracle" && "stamp-rx"]}>{t}</span>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <!-- BACK — clinical breakdown, set like a lab printout -->
+    <div class="flip-card-back bg-card border border-rule p-5 flex flex-col">
+      <div class="flex items-center justify-between border-b border-rule pb-2.5 mb-4">
+        <span class="text-label-caps text-rx">Clinical breakdown</span>
+        {dish.glucoseFriendly && (
+          <span class="text-label-caps text-ink-soft">Glucose-safe</span>
+        )}
+      </div>
+
+      <dl class="grid grid-cols-2 text-clinical-data text-ink mb-4">
+        {[
+          { k: "kcal",    v: `${dish.calories}` },
+          { k: "Protein", v: `${dish.proteinG} g` },
+          { k: "Fibre",   v: `${dish.fibreG} g` },
+          { k: "Carbs",   v: `${dish.carbsG} g` },
+        ].map((row, i) => (
+          <div class:list={[
+            "flex justify-between py-2 px-1",
+            "border-b border-rule/40",
+            i % 2 === 0 ? "border-r" : "",
+          ]}>
+            <dt class="text-ink-soft">{row.k}</dt>
+            <dd class="text-ink font-semibold">{row.v}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <div class="mb-4">
+        <GlucoseCurve variant="flat" />
+      </div>
+
+      <div class="flex-grow">
+        <div class="text-label-caps text-ink-soft mb-1.5">Dietitian's note</div>
+        <p class="text-body-sm text-ink border-l border-rx pl-3 leading-relaxed">
+          {dish.dietitianNote}
+        </p>
+      </div>
+
+      <a
+        href="/book"
+        class="mt-4 w-full text-center bg-ink text-on-dark py-2.5 text-label-caps hover:bg-rx transition-colors"
+      >
+        Add to my plan
+      </a>
+    </div>
+  </div>
+</div>

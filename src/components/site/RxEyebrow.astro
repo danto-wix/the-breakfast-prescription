@@ -1,0 +1,21 @@
+---
+// Section eyebrow — encodes the "consult is a prescription" idea. Renders as
+//   Rx 01 · METHOD
+// in JetBrains Mono with hairline rules, instead of a decorative label.
+interface Props {
+  number: string;
+  label: string;
+  variant?: "ink" | "rx";
+  class?: string;
+}
+const { number, label, variant = "ink", class: className = "" } = Astro.props;
+const isRx = variant === "rx";
+---
+
+<div class={`flex items-center gap-3 ${className}`}>
+  <span class={`text-label-caps ${isRx ? "text-rx" : "text-ink"}`}>
+    &thinsp;{number}
+  </span>
+  <span class={`block h-px flex-1 ${isRx ? "bg-rx" : "bg-rule"} opacity-60`}></span>
+  <span class={`text-label-caps ${isRx ? "text-rx" : "text-ink"}`}>{label}</span>
+</div>

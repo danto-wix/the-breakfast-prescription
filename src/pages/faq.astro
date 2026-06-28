@@ -1,0 +1,57 @@
+---
+import Layout from "../layouts/Layout.astro";
+import CtaBand from "../components/site/CtaBand.astro";
+import RxEyebrow from "../components/site/RxEyebrow.astro";
+import { faqs } from "../data/faq";
+
+const faqLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqs.map((f) => ({
+    "@type": "Question",
+    name: f.q,
+    acceptedAnswer: { "@type": "Answer", text: f.a },
+  })),
+};
+---
+
+<Layout title="Questions" description="Cost, referrals, dietary, and how-the-month-works questions answered.">
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(faqLd)} />
+  </Fragment>
+
+  <section class="bg-paper border-b border-rule">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-10 py-12 md:py-20">
+      <RxEyebrow number="07" label="Questions" class="mb-6" />
+      <h1 class="text-display-xl text-ink mb-4 leading-[0.9]">The <span class="italic font-display">honest</span> answers.</h1>
+      <p class="text-body-lg text-ink-soft">
+        Cost, referrals, dietary needs, how the month actually works. If you've still got a question after this — bring it to the consult.
+      </p>
+    </div>
+  </section>
+
+  <section class="bg-paper border-b border-rule">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-10 py-10 md:py-16">
+      <ol class="border-y border-rule divide-y divide-rule" role="list">
+        {faqs.map((f, i) => (
+          <li>
+            <details class="group">
+              <summary class="cursor-pointer list-none flex items-baseline justify-between gap-6 py-6 md:py-7 px-1">
+                <div class="flex items-baseline gap-4 flex-1">
+                  <span class="text-label-caps text-rx whitespace-nowrap">{String(i + 1).padStart(2, "0")}</span>
+                  <h2 class="text-headline-md text-ink leading-tight">{f.q}</h2>
+                </div>
+                <span class="text-rx text-clinical-data shrink-0 group-open:rotate-45 transition-transform">+</span>
+              </summary>
+              <div class="pl-1 md:pl-[3.5rem] pr-4 pb-7 text-body-md text-ink-soft leading-relaxed">
+                {f.a}
+              </div>
+            </details>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <CtaBand rxNumber="08" rxLabel="Booking" />
+</Layout>

@@ -1,0 +1,353 @@
+@import 'tailwindcss';
+/* Fonts loaded via <link rel="preload"> in Layout.astro to avoid a render-blocking @import chain. */
+
+/* ── "The Annotated Plate" tokens ───────────────────────────────────── */
+@theme {
+  /* Warmer ochre paper + nearly-black ink + lupin chartreuse + brick Rx */
+  --color-paper: #EFEAD9;
+  --color-paper-2: #DDD3B6;
+  --color-card: #F7F2DF;
+  --color-ink: #0C140E;
+  --color-ink-soft: #4B5A4D;
+  --color-rule: #1F291F;
+  --color-primary: #1A3D24;
+  --color-primary-dim: #0C2114;
+  --color-accent: #C4D454;        /* lupin chartreuse — the actual ingredient colour */
+  --color-rx: #B4391B;            /* brick Rx — less alarm, more terracotta */
+  --color-on-primary: #EFEAD9;
+
+  /* Map shadcn-ish slots used by any leftover scaffold so things stay legible */
+  --color-background: #EFEAD9;
+  --color-surface: #F7F2DF;
+  --color-surface-container: #DDD3B6;
+  --color-surface-container-high: #C9BD9B;
+  --color-text: #0C140E;
+  --color-text-muted: #4B5A4D;
+  --color-border: #1F291F;
+  --color-on-dark: #EFEAD9;
+  --color-dark: #0C140E;
+  --color-foreground: #0C140E;
+  --color-muted: #DDD3B6;
+  --color-muted-foreground: #4B5A4D;
+  --color-card-foreground: #0C140E;
+  --color-popover: #F7F2DF;
+  --color-popover-foreground: #0C140E;
+  --color-input: #1F291F;
+  --color-ring: #1A3D24;
+  --color-secondary: #DDD3B6;
+  --color-secondary-foreground: #0C140E;
+  --color-destructive: #B4391B;
+  --color-destructive-foreground: #EFEAD9;
+  --color-primary-foreground: #EFEAD9;
+  --color-accent-foreground: #0C140E;
+  --color-primary-fixed: #C4D454;
+
+  --font-display: 'Outfit', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Outfit', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --font-hand: 'Caveat', 'Bradley Hand', cursive;
+
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-full: 9999px;
+
+  --shadow-soft: 0 0 0 1px #2A3A2D, 0 2px 8px rgba(20, 32, 25, 0.04);
+  --shadow-card: 0 0 0 1px #2A3A2D, 0 6px 24px rgba(20, 32, 25, 0.08);
+}
+
+@layer base {
+  *, ::before, ::after, ::backdrop, ::file-selector-button {
+    border-color: #2A3A2D;
+  }
+
+  html { background-color: #F1EFE6; }
+
+  body {
+    background-color: #F1EFE6;
+    color: #142019;
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-feature-settings: "ss01", "ss02", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* The chart-paper baseline grid — a faint horizontal hairline every 8px lives behind sections */
+  .chart-paper {
+    background-image: linear-gradient(to bottom, transparent 7px, rgba(42, 58, 45, 0.06) 7px, rgba(42, 58, 45, 0.06) 8px, transparent 8px);
+    background-size: 100% 8px;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.03em;
+    font-weight: 600;
+  }
+
+  :focus-visible {
+    outline: 2px solid #B7301F;
+    outline-offset: 3px;
+  }
+}
+
+@layer utilities {
+  .font-display { font-family: var(--font-display); }
+  .font-body { font-family: var(--font-body); }
+  .font-mono { font-family: var(--font-mono); }
+  .font-hand { font-family: var(--font-hand); }
+  .tabular { font-variant-numeric: tabular-nums; }
+
+  /* Poster macros — for big numeric moments like "28g · PROTEIN" */
+  .text-poster {
+    font-family: var(--font-display);
+    font-size: clamp(4.5rem, 14vw, 13rem);
+    line-height: 0.85;
+    letter-spacing: -0.045em;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .text-display-xxl {
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 9vw + 1rem, 7.5rem);
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    font-weight: 700;
+  }
+  .text-display-xl {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 7vw + 1rem, 5.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+    font-weight: 700;
+  }
+  .text-display-lg {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 5vw + 1rem, 4rem);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    font-weight: 700;
+  }
+  .text-display-md {
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 3vw + 1rem, 2.75rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    font-weight: 600;
+  }
+  .text-headline-md {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 1.5vw + 1rem, 2rem);
+    line-height: 1.15;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+  .text-headline-sm {
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    line-height: 1.6rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .text-body-lg {
+    font-size: 1.125rem;
+    line-height: 1.55;
+    font-weight: 400;
+    letter-spacing: -0.005em;
+  }
+  .text-body-md {
+    font-size: 1rem;
+    line-height: 1.5;
+    font-weight: 400;
+  }
+  .text-body-sm {
+    font-size: 0.875rem;
+    line-height: 1.45;
+    font-weight: 400;
+  }
+  .text-label-caps {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1rem;
+    letter-spacing: 0.16em;
+    font-weight: 500;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+  }
+  .text-clinical-data {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.1rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+  }
+
+  /* The structural rail — a left-binding hairline + Rx-N marker */
+  .rx-rail {
+    position: relative;
+    padding-left: 2.25rem;
+  }
+  .rx-rail::before {
+    content: "";
+    position: absolute;
+    left: 0.5rem;
+    top: 0.4rem;
+    bottom: 0;
+    width: 1px;
+    background: #2A3A2D;
+  }
+  @media (min-width: 1024px) {
+    .rx-rail { padding-left: 3.5rem; }
+    .rx-rail::before { left: 1.5rem; }
+  }
+
+  /* Hairline rule shorthand */
+  .hr-ink { border-top: 1px solid #2A3A2D; }
+  .hr-thick { border-top: 2px solid #142019; }
+
+  /* Stamped label — used for tag chips on dish cards */
+  .stamp {
+    border: 1px solid #2A3A2D;
+    padding: 0.2rem 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-weight: 500;
+    color: #142019;
+    background: transparent;
+  }
+  .stamp-rx {
+    border-color: #B7301F;
+    color: #B7301F;
+  }
+  .stamp-fill {
+    background: #142019;
+    color: #F5F4ED;
+    border-color: #142019;
+  }
+
+  /* The leaf-crop / mask-asymmetric primitives — kept but sharper */
+  .leaf-crop {
+    border-top-left-radius: 64px;
+    border-bottom-right-radius: 4px;
+  }
+  .leaf-crop-alt {
+    border-top-right-radius: 64px;
+    border-bottom-left-radius: 4px;
+  }
+  .mask-asymmetric {
+    border-top-right-radius: 28px;
+    border-bottom-left-radius: 4px;
+  }
+
+  /* Nutrition flip card primitives */
+  .perspective-1000 { perspective: 1000px; }
+  .transform-style-3d { transform-style: preserve-3d; }
+  .backface-hidden {
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+  .rotate-y-180 { transform: rotateY(180deg); }
+
+  /* Glucose curve — a soft horizontal scribble that lives behind dish photos */
+  .curve-mask {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 60%);
+            mask-image: linear-gradient(to bottom, transparent 0%, black 60%);
+  }
+
+  /* Handwritten annotation — used sparingly, only on the hero callouts
+     and the dietitian signature on case-notes */
+  .annotate {
+    font-family: var(--font-hand);
+    font-weight: 500;
+    letter-spacing: 0;
+    line-height: 1;
+  }
+
+  /* Marquee — infinite horizontal scroll, used for "Today on the pass" */
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+  .marquee {
+    display: flex;
+    width: max-content;
+    animation: marquee 38s linear infinite;
+    will-change: transform;
+  }
+  .marquee:hover { animation-play-state: paused; }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee { animation: none; }
+  }
+
+  /* Roman-numeral display — used for I · II · III on the method */
+  .text-roman {
+    font-family: var(--font-display);
+    font-size: clamp(3.5rem, 9vw, 7rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+    font-style: italic;
+  }
+}
+
+/* ── Motion (gentle, reduced-motion respected) ──────────────────────── */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.animate-fade-up {
+  opacity: 0;
+  animation: fade-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.animate-fade-in {
+  opacity: 0;
+  animation: fade-in 0.6s ease-out forwards;
+}
+.delay-100 { animation-delay: 80ms; }
+.delay-200 { animation-delay: 160ms; }
+.delay-300 { animation-delay: 240ms; }
+.delay-400 { animation-delay: 320ms; }
+.delay-500 { animation-delay: 400ms; }
+
+.flip-card { perspective: 1000px; }
+.flip-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  transform-style: preserve-3d;
+}
+.flip-card:hover .flip-card-inner,
+.flip-card:focus-within .flip-card-inner,
+.flip-card.is-flipped .flip-card-inner {
+  transform: rotateY(180deg);
+}
+.flip-card-front,
+.flip-card-back {
+  position: absolute;
+  inset: 0;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.flip-card-back { transform: rotateY(180deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-fade-in { animation: none !important; opacity: 1 !important; transform: none !important; }
+  .flip-card-inner { transition: none; transform-style: flat; }
+  .flip-card:hover .flip-card-inner,
+  .flip-card:focus-within .flip-card-inner,
+  .flip-card.is-flipped .flip-card-inner { transform: none; }
+  .flip-card.is-flipped .flip-card-front { opacity: 0; }
+  .flip-card .flip-card-back { transform: none; opacity: 0; transition: opacity 0.2s ease; }
+  .flip-card.is-flipped .flip-card-back { opacity: 1; }
+}

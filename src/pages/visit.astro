@@ -1,0 +1,114 @@
+---
+import Layout from "../layouts/Layout.astro";
+import CtaBand from "../components/site/CtaBand.astro";
+import RxEyebrow from "../components/site/RxEyebrow.astro";
+import { BUSINESS_ADDRESS, BUSINESS_HOURS, BUSINESS_PHONE, BUSINESS_EMAIL } from "../utils/constants";
+
+const lat = -37.802;
+const lon = 144.984;
+const mapOpenHref = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=17/${lat}/${lon}`;
+---
+
+<Layout title="Visit us" description="Hours, neighbourhood, what to expect on your first morning.">
+  <section class="bg-paper border-b border-rule">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-12 md:py-20 grid grid-cols-1 md:grid-cols-12 gap-10 items-start">
+      <div class="md:col-span-7 flex flex-col gap-6">
+        <RxEyebrow number="09" label="Visit us" />
+        <h1 class="text-display-xl text-ink leading-[0.9]">Morning light <span class="italic font-display">on</span> Smith Street.</h1>
+        <p class="text-body-lg text-ink-soft max-w-lg">
+          The Collingwood end of Smith — between the florist and the framer. Soft jazz, big windows, a quiet pass where the dietitian-on-floor preps your prescription.
+        </p>
+
+        <dl class="border-t border-rule mt-4">
+          <div class="flex justify-between gap-4 border-b border-rule py-3 text-clinical-data">
+            <dt class="text-ink-soft">Address</dt>
+            <dd class="text-ink text-right">{BUSINESS_ADDRESS}</dd>
+          </div>
+          {BUSINESS_HOURS.map((h) => (
+            <div class="flex justify-between gap-4 border-b border-rule py-3 text-clinical-data">
+              <dt class="text-ink-soft">{h.days}</dt>
+              <dd class="text-ink tabular">{h.hours}</dd>
+            </div>
+          ))}
+          <div class="flex justify-between gap-4 border-b border-rule py-3 text-clinical-data">
+            <dt class="text-ink-soft">Phone</dt>
+            <dd class="text-ink"><a href={`tel:${BUSINESS_PHONE.replace(/\s|\(|\)|-/g, "")}`} class="hover:text-rx">{BUSINESS_PHONE}</a></dd>
+          </div>
+          <div class="flex justify-between gap-4 border-b border-rule py-3 text-clinical-data">
+            <dt class="text-ink-soft">Email</dt>
+            <dd class="text-ink"><a href={`mailto:${BUSINESS_EMAIL}`} class="hover:text-rx">{BUSINESS_EMAIL}</a></dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="md:col-span-5">
+        <div class="border-2 border-ink p-1.5 bg-paper">
+          <div class="relative">
+            <div
+              id="cafe-map"
+              class="w-full h-[360px] md:h-[480px] bg-paper-2"
+              data-lat={lat}
+              data-lon={lon}
+              aria-label="Map showing The Breakfast Prescription on Smith Street, Collingwood"
+              role="img"
+            ></div>
+            <a
+              href={mapOpenHref}
+              target="_blank"
+              rel="noopener"
+              class="absolute bottom-3 right-3 z-[400] bg-ink text-on-dark px-4 py-2 text-label-caps hover:bg-rx transition-colors inline-flex items-center gap-2"
+            >
+              Open larger map
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-card border-b border-rule">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-16 md:py-24">
+      <RxEyebrow number="10" label="Your first morning" class="mb-10 max-w-md" />
+      <h2 class="text-display-lg text-ink leading-[1] mb-12 max-w-3xl">What to expect <span class="italic">on</span> day one.</h2>
+      <ol class="grid grid-cols-1 md:grid-cols-3 border-y border-rule" role="list">
+        {[
+          { n: "01", title: "Walk in", body: "We'll greet you by name. Take any seat — the booths by the window are popular for first consults." },
+          { n: "02", title: "Your dietitian sits with you", body: "45 minutes. Plain language. They'll review what you sent in and map your month before the coffee cools." },
+          { n: "03", title: "Your first plate", body: "The kitchen plates a sample dish from your prescription. You leave with the plan already started." },
+        ].map((s, i) => (
+          <li class:list={[
+            "p-8 md:p-10",
+            i < 2 ? "md:border-r border-rule" : "",
+            i < 2 ? "border-b md:border-b-0 border-rule" : "",
+          ]}>
+            <div class="text-label-caps text-rx mb-4">{s.n}</div>
+            <h3 class="text-display-md text-ink mb-3 leading-[1]">{s.title}.</h3>
+            <p class="text-body-md text-ink-soft">{s.body}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <CtaBand rxNumber="11" rxLabel="Booking" />
+
+  <Fragment slot="head">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  </Fragment>
+</Layout>
+
+<script>
+  import L from "leaflet";
+
+  const el = document.getElementById("cafe-map");
+  if (el) {
+    const lat = parseFloat(el.dataset.lat || "-37.802");
+    const lon = parseFloat(el.dataset.lon || "144.984");
+    const map = L.map(el, { scrollWheelZoom: false }).setView([lat, lon], 16);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    }).addTo(map);
+    L.marker([lat, lon]).addTo(map).bindPopup("The Breakfast Prescription");
+  }
+</script>

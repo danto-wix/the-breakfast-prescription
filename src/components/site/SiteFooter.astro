@@ -1,0 +1,51 @@
+---
+import {
+  BUSINESS_NAME,
+  BUSINESS_ADDRESS,
+  BUSINESS_HOURS,
+  SOCIAL_LINKS,
+} from "../../utils/constants";
+---
+
+<footer class="bg-ink text-on-dark mt-16">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-14 md:py-20 grid grid-cols-1 md:grid-cols-12 gap-10">
+    <div class="md:col-span-5">
+      <div class="flex items-baseline gap-2 mb-3">
+        
+        <div class="font-display text-on-dark font-semibold text-3xl md:text-4xl leading-[0.95]">
+          The Breakfast<br />Prescription
+        </div>
+      </div>
+      <p class="text-body-sm text-on-dark/70 max-w-sm mt-4">
+        A dietitian-run cafe in Collingwood. The menu is your meal plan. Glucose-friendly pancakes that taste like real pancakes — included.
+      </p>
+    </div>
+
+    <div class="md:col-span-3 md:col-start-7">
+      <div class="text-label-caps text-rx mb-3">Visit</div>
+      <ul class="flex flex-col gap-2 text-body-sm text-on-dark/85">
+        <li>{BUSINESS_ADDRESS}</li>
+        {BUSINESS_HOURS.map((h) => (
+          <li class="font-mono tabular text-[13px]">{h.days.padEnd(8)} {h.hours}</li>
+        ))}
+        <li class="mt-1"><a href="/visit" class="text-on-dark underline underline-offset-4 decoration-rx hover:decoration-on-dark">Plan your visit →</a></li>
+      </ul>
+    </div>
+
+    <div class="md:col-span-3">
+      <div class="text-label-caps text-rx mb-3">Connect</div>
+      <ul class="flex flex-col gap-2 text-body-sm text-on-dark/85">
+        <li><a href={SOCIAL_LINKS.instagram} class="hover:text-rx">@thebreakfastprescription</a></li>
+        <li><a href={SOCIAL_LINKS.linkedin} class="hover:text-rx">LinkedIn</a></li>
+        <li class="mt-2"><a href="/book" class="text-rx font-semibold hover:underline underline-offset-4">Book your consult →</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="border-t border-on-dark/20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-5 flex flex-col md:flex-row justify-between gap-3 text-label-caps text-on-dark/60">
+      <span>© {new Date().getFullYear()} The Breakfast Prescription · Est. 2022 · Collingwood VIC</span>
+      <span>0285 · Wix Headless · Astro</span>
+    </div>
+  </div>
+</footer>

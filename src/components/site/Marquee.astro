@@ -1,0 +1,32 @@
+---
+// "Today on the pass" — infinite-scroll ticker of dishes shipping right now.
+// Encodes "the menu is alive" — same content tone as a real cafe chalkboard.
+import { dishes } from "../../data/dishes";
+
+const items = dishes.slice(0, 6).map((d) => ({
+  name: d.name,
+  meta: `${d.proteinG}g protein · ${d.fibreG}g fibre`,
+  price: `A$ ${d.price}`,
+}));
+// Duplicate the list so the marquee loops seamlessly
+const stream = [...items, ...items];
+---
+
+<section class="bg-ink text-on-dark overflow-hidden border-y border-rule">
+  <div class="flex items-center gap-6 px-4 py-3 border-b border-on-dark/15">
+    <span class="text-label-caps text-accent">Today on the pass</span>
+    <span class="text-label-caps text-on-dark/50">Live · 07:00 – 14:00</span>
+  </div>
+  <div class="py-5">
+    <div class="marquee">
+      {stream.map((it, i) => (
+        <div class="flex items-baseline gap-5 px-7 shrink-0 border-r border-on-dark/15">
+          <span class="text-label-caps text-accent">{String((i % 6) + 1).padStart(2, "0")}</span>
+          <span class="font-display text-on-dark text-[2.25rem] md:text-[3rem] leading-none italic">{it.name}</span>
+          <span class="text-clinical-data text-on-dark/60 whitespace-nowrap">{it.meta}</span>
+          <span class="text-clinical-data text-accent tabular whitespace-nowrap">{it.price}</span>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

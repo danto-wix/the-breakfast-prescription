@@ -1,0 +1,448 @@
+---
+import Layout from "../layouts/Layout.astro";
+import NutritionFlipCard from "../components/site/NutritionFlipCard.astro";
+import CtaBand from "../components/site/CtaBand.astro";
+import Marquee from "../components/site/Marquee.astro";
+import GlucoseCurve from "../components/site/GlucoseCurve.astro";
+import { getDishes, getDietitians, getTestimonials } from "../lib/content";
+import { responsiveUnsplash } from "../lib/unsplash";
+import { BUSINESS_NAME } from "../utils/constants";
+
+const [dishesRes, dietitiansRes, testimonialsRes] = await Promise.all([
+  getDishes(),
+  getDietitians(),
+  getTestimonials(),
+]);
+const dishes = dishesRes.rows;
+const dietitians = dietitiansRes.rows;
+const testimonials = testimonialsRes.rows;
+
+const houseMiracle = dishes.find((d) => d.slug === "steady-stack") ?? dishes[0];
+const sampleDishes = dishes.slice(0, 6);
+
+const heroSrc = "/hero/9am-anchor-720.avif";
+const heroSrcset = [360, 480, 720, 900, 1200]
+  .map((w) => `/hero/9am-anchor-${w}.avif ${w}w`)
+  .join(", ");
+const heroSizes = "100vw";
+
+const businessLd = {
+  "@context": "https://schema.org",
+  "@type": "CafeOrCoffeeShop",
+  name: BUSINESS_NAME,
+  description: "Melbourne dietitian-run cafe pairing a one-on-one nutrition consult with a month of breakfasts cooked to your plan.",
+  priceRange: "$$",
+  address: { "@type": "PostalAddress", streetAddress: "184 Smith Street", addressLocality: "Collingwood", addressRegion: "VIC", postalCode: "3066", addressCountry: "AU" },
+  servesCuisine: ["Breakfast", "Healthy"],
+  openingHours: ["Mo-Fr 07:00-14:00", "Sa-Su 08:00-15:00"],
+};
+
+const method = [
+  { numeral: "I", title: "Sit", body: "Forty-five minutes with a registered dietitian. We talk goals, bloods, the real shape of your mornings.", meta: "45 min consult" },
+  { numeral: "II", title: "Map", body: "A month of breakfasts written for your numbers. Tailored to your glucose curve and the train you have to catch.", meta: "One prescription" },
+  { numeral: "III", title: "Eat", body: "Show up before work. The dietitian's plan is on the pass. You taste the protocol, not the compromise.", meta: "First plate on us" },
+];
+---
+
+<Layout
+  heroImage={heroSrc}
+  heroImageSrcset={heroSrcset}
+  heroImageSizes={heroSizes}
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(businessLd)} />
+  </Fragment>
+
+  <!-- ░░░░░░░░░░░░░░░░░░ HERO — annotated plate ░░░░░░░░░░░░░░░░░░ -->
+  <section class="relative bg-paper border-b border-rule overflow-hidden">
+    <!-- Tiny prescription strip floating at the top -->
+    <div class="absolute top-0 left-0 right-0 z-30 px-4 sm:px-6 lg:px-10 pt-4 md:pt-5 flex justify-between text-label-caps text-on-dark mix-blend-difference">
+      <div class="flex items-center gap-3">
+        
+        <span>0285 / Lot 001</span>
+      </div>
+      <div class="hidden md:flex items-center gap-3">
+        <span>07:14 · Collingwood</span>
+        <span>·</span>
+        <span>Plate served</span>
+      </div>
+    </div>
+
+    <!-- Full-bleed photo + SVG annotations + overlaid headline -->
+    <div class="relative w-full h-[88vh] min-h-[640px] md:min-h-[760px]">
+      <img
+        src={heroSrc}
+        srcset={heroSrcset}
+        sizes={heroSizes}
+        alt="Top-down photo of the 9am Anchor — poached eggs over white beans and silverbeet with smoked salmon and avocado"
+        width="1600"
+        height="1200"
+        fetchpriority="high"
+        decoding="sync"
+        class="absolute inset-0 w-full h-full object-cover"
+      />
+      <!-- Vignette so headline + annotations read cleanly — slightly stronger top and bottom -->
+      <div class="absolute inset-0 bg-gradient-to-b from-ink/55 via-ink/10 to-ink/75 pointer-events-none"></div>
+
+      <!-- Annotation overlay: glucose curve + ingredient callouts.
+           A real diagram traced ON the food. Hidden on small screens
+           to keep the headline clean. -->
+      <svg
+        viewBox="0 0 1600 1000"
+        preserveAspectRatio="xMidYMid slice"
+        class="absolute inset-0 w-full h-full hidden lg:block pointer-events-none"
+        aria-hidden="true"
+        fill="none"
+      >
+        <!-- All annotation text uses paint-order:stroke so the cream halo
+             sits behind ink-dark glyphs — legible on any photo. -->
+        <style>
+          .anno-line { stroke: #EFEAD9; stroke-width: 4; paint-order: stroke fill; }
+        </style>
+
+        <!-- Glucose curve traced across the plate (kept chartreuse — its own design element) -->
+        <path
+          d="M40 820 Q260 800 380 790 T720 800 T1060 795 T1560 800"
+          stroke="#C4D454"
+          stroke-width="3"
+          stroke-linecap="round"
+          opacity="0.95"
+        />
+        {[200, 480, 760, 1040, 1320].map((x) => (
+          <line x1={x} y1="820" x2={x} y2="834" stroke="#C4D454" stroke-width="1.5" opacity="0.7" />
+        ))}
+
+        <!-- Callout 1: top-right — eggs -->
+        <g stroke="#0C140E" stroke-width="1.5">
+          <path d="M820 280 L1100 160" />
+          <circle cx="820" cy="280" r="7" fill="#B4391B" stroke="#EFEAD9" stroke-width="2" />
+        </g>
+        <text class="anno-line" x="1540" y="150" text-anchor="end" font-family="Caveat, cursive" font-size="46" fill="#0C140E" font-weight="700">poached eggs</text>
+        <text class="anno-line" x="1540" y="192" text-anchor="end" font-family="Caveat, cursive" font-size="32" fill="#B4391B" font-weight="600">31g protein</text>
+
+        <!-- Callout 2: top-left — greens & beans -->
+        <g stroke="#0C140E" stroke-width="1.5">
+          <path d="M520 360 L320 240" />
+          <circle cx="520" cy="360" r="7" fill="#B4391B" stroke="#EFEAD9" stroke-width="2" />
+        </g>
+        <text class="anno-line" x="60" y="220" font-family="Caveat, cursive" font-size="44" fill="#0C140E" font-weight="700">kale + white beans</text>
+        <text class="anno-line" x="60" y="260" font-family="Caveat, cursive" font-size="30" fill="#B4391B" font-weight="600">11g fibre</text>
+
+        <!-- Callout 3: mid-right — olive oil + dukkah -->
+        <g stroke="#0C140E" stroke-width="1.5">
+          <path d="M1040 560 L1280 510" />
+          <circle cx="1040" cy="560" r="7" fill="#B4391B" stroke="#EFEAD9" stroke-width="2" />
+        </g>
+        <text class="anno-line" x="1540" y="505" text-anchor="end" font-family="Caveat, cursive" font-size="46" fill="#0C140E" font-weight="700">olive oil + dukkah</text>
+        <text class="anno-line" x="1540" y="547" text-anchor="end" font-family="Caveat, cursive" font-size="32" fill="#B4391B" font-weight="600">steady fats</text>
+      </svg>
+
+      <!-- Headline anchored to the bottom-left -->
+      <div class="absolute inset-x-0 bottom-0 px-4 sm:px-6 lg:px-10 pb-6 md:pb-12 z-20">
+        <div class="max-w-7xl mx-auto">
+          <div class="text-label-caps text-accent mb-4 md:mb-6">
+            Spec sheet · The 9am Anchor
+          </div>
+          <h1 class="text-display-xxl text-on-dark leading-[0.86] max-w-5xl">
+            Your nutrition plan,<br />
+            <span class="font-display italic">served</span> <span class="text-accent font-display italic">warm</span>.
+          </h1>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action band under the hero -->
+    <div class="bg-paper border-t border-rule">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-6 md:py-8 grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-10 items-center">
+        <p class="md:col-span-7 text-body-lg text-ink-soft max-w-2xl">
+          A registered dietitian writes it. Our kitchen cooks it. You eat it here for a month — glucose-friendly pancakes that taste like real pancakes, included.
+        </p>
+        <div class="md:col-span-5 flex flex-wrap gap-3 md:justify-end">
+          <a href="/book" class="inline-flex items-center gap-2 bg-ink text-on-dark px-7 py-4 text-label-caps hover:bg-rx transition-colors">
+            
+            Book consult — A$ 95
+          </a>
+          <a href="/menu" class="inline-flex items-center gap-2 border border-ink text-ink px-7 py-4 text-label-caps hover:bg-ink hover:text-on-dark transition-colors">
+            See the menu →
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ░░░░░░░░░░░░░░░░░░ MARQUEE — today on the pass ░░░░░░░░░░░░░░░░░░ -->
+  <Marquee />
+
+  <!-- ░░░░░░░░░░░░░░░░░░ METHOD — I · II · III ░░░░░░░░░░░░░░░░░░ -->
+  <section class="bg-paper border-b border-rule">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-16 md:py-28">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-8 mb-10 md:mb-16">
+        <div class="md:col-span-5 flex items-center gap-3 text-label-caps text-ink-soft">
+          
+          <span>The method</span>
+        </div>
+        <h2 class="md:col-span-7 text-display-xl text-ink leading-[0.92]">
+          Three steps. One month <span class="italic font-display">of</span> breakfasts.
+        </h2>
+      </div>
+
+      <ol class="grid grid-cols-1 md:grid-cols-3 border-y border-rule" role="list">
+        {method.map((s, i) => (
+          <li class:list={[
+            "py-10 md:py-14 px-2 md:px-8 flex flex-col gap-5",
+            i < 2 ? "md:border-r border-rule" : "",
+            i < 2 ? "border-b md:border-b-0 border-rule" : "",
+          ]}>
+            <div class="flex items-baseline justify-between">
+              <span class="text-roman text-rx">{s.numeral}</span>
+              <span class="text-label-caps text-ink-soft">Step {String(i + 1).padStart(2, "0")}</span>
+            </div>
+            <h3 class="text-display-md text-ink leading-[0.95]">{s.title}.</h3>
+            <p class="text-body-md text-ink-soft leading-relaxed">{s.body}</p>
+            <div class="text-label-caps text-ink-soft border-t border-rule pt-3 mt-auto">{s.meta}</div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- ░░░░░░░░░░░░░░░░░░ POSTER MACROS — the house miracle ░░░░░░░░░░░░░░░░░░ -->
+  <section class="bg-ink text-on-dark border-b border-rule">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-16 md:py-28">
+      <div class="flex items-center gap-3 text-label-caps text-accent mb-12 md:mb-16">
+        
+        <span>The house miracle</span>
+        <span class="block h-px w-12 bg-accent/60"></span>
+        <span>Lot 001 / The Steady Stack</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-16 items-end mb-16 md:mb-20">
+        <h2 class="md:col-span-8 text-display-xxl text-on-dark leading-[0.85]">
+          Glucose-friendly pancakes that<br /><span class="italic font-display">taste</span> like pancakes.
+        </h2>
+        <p class="md:col-span-4 text-body-lg text-on-dark/75 max-w-md">
+          Lupin-and-oat flour, whey-protein batter, cinnamon pear, Greek yoghurt. We checked the numbers and the stack. <span class="font-hand text-accent text-2xl whitespace-nowrap">— Tom</span>
+        </p>
+      </div>
+
+      <!-- The numbers ARE the design -->
+      <dl class="grid grid-cols-2 md:grid-cols-4 border-t-2 border-accent">
+        {[
+          { v: "420", u: "kcal",     k: "Calories" },
+          { v: "28",  u: "g protein", k: "Protein" },
+          { v: "9",   u: "g fibre",   k: "Fibre" },
+          { v: "38",  u: "g carbs",   k: "Carbs" },
+        ].map((row, i) => (
+          <div class:list={[
+            "py-7 md:py-10 px-3 md:px-6 flex flex-col gap-3",
+            i < 3 ? "md:border-r border-on-dark/15" : "",
+            i < 2 ? "border-b md:border-b-0 border-on-dark/15" : "",
+            i === 2 ? "border-b md:border-b-0 border-on-dark/15" : "",
+          ]}>
+            <span class="text-label-caps text-on-dark/55">{row.k}</span>
+            <div class="flex items-baseline gap-2">
+              <span class="text-poster text-on-dark tabular">{row.v}</span>
+              <span class="text-label-caps text-accent">{row.u}</span>
+            </div>
+          </div>
+        ))}
+      </dl>
+
+      <div class="mt-10 flex justify-between items-baseline text-label-caps text-on-dark/55 border-t border-on-dark/15 pt-5">
+        <span>Macros verified by APD Tom Reilly</span>
+        <a href="/menu" class="text-accent hover:underline underline-offset-4">View full menu →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ░░░░░░░░░░░░░░░░░░ TASTING MENU — horizontal scroll ░░░░░░░░░░░░░░░░░░ -->
+  <section class="bg-paper border-b border-rule">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 pt-16 md:pt-24 pb-6 md:pb-8">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-end mb-10">
+        <div class="md:col-span-7">
+          <div class="flex items-center gap-3 text-label-caps text-ink-soft mb-5">
+            
+            <span>The tasting menu</span>
+          </div>
+          <h2 class="text-display-xl text-ink leading-[0.92]">
+            Tap a plate.<br />
+            <span class="italic font-display">See</span> what your dietitian sees.
+          </h2>
+        </div>
+        <p class="md:col-span-4 md:col-start-9 text-body-md text-ink-soft">
+          Every dish flips from photo to clinical breakdown — protein, fibre, and where it sits on your curve. Scroll →
+        </p>
+      </div>
+    </div>
+
+    <!-- Horizontal scroll lane with snap -->
+    <div class="overflow-x-auto pb-8 md:pb-12 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div class="flex gap-5 px-4 sm:px-6 lg:px-10 snap-x snap-mandatory">
+        {sampleDishes.map((dish, i) => (
+          <div class="shrink-0 w-[280px] md:w-[320px] snap-start">
+            <NutritionFlipCard dish={dish} index={i} />
+          </div>
+        ))}
+        <div class="shrink-0 w-[280px] md:w-[320px] snap-start flex">
+          <a href="/menu" class="flex-1 bg-card border border-rule flex flex-col items-center justify-center gap-3 hover:bg-ink hover:text-on-dark transition-colors group">
+            <span class="text-display-xl">→</span>
+            <span class="text-label-caps">See all 8 plates</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ░░░░░░░░░░░░░░░░░░ GLUCOSE TIMELINE — the brand argument ░░░░░░░░░░░░░░░░░░ -->
+  <section class="bg-card border-b border-rule">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-16 md:py-24">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-end mb-12">
+        <div class="md:col-span-7">
+          <div class="flex items-center gap-3 text-label-caps text-ink-soft mb-5">
+            
+            <span>The line</span>
+          </div>
+          <h2 class="text-display-xl text-ink leading-[0.92]">
+            7am to 1pm,<br /><span class="italic font-display">steady</span> as a desk lamp.
+          </h2>
+        </div>
+        <p class="md:col-span-4 md:col-start-9 text-body-md text-ink-soft">
+          One breakfast, mapped properly, keeps the morning workable. Here's the curve a typical cafe gives you, and the curve we plate.
+        </p>
+      </div>
+
+      <!-- Comparison curves side by side -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 border-y border-rule">
+        <div class="py-8 md:py-12 px-2 md:px-8 md:border-r border-rule border-b md:border-b-0">
+          <div class="flex items-baseline justify-between mb-6">
+            <span class="text-label-caps text-ink-soft">Typical cafe breakfast</span>
+            <span class="text-clinical-data text-ink-soft">↑ peak then crash</span>
+          </div>
+          <GlucoseCurve variant="spike" label={false} class="text-ink-soft" />
+          <div class="grid grid-cols-3 gap-2 mt-6 text-clinical-data text-ink-soft">
+            <div><span class="block">7:00</span><span class="text-ink-soft/60">Eat</span></div>
+            <div><span class="block">8:30</span><span class="text-ink-soft/60">Crash</span></div>
+            <div><span class="block">11:00</span><span class="text-ink-soft/60">Snack</span></div>
+          </div>
+        </div>
+        <div class="py-8 md:py-12 px-2 md:px-8">
+          <div class="flex items-baseline justify-between mb-6">
+            <span class="text-label-caps text-rx">Mapped to your plan</span>
+            <span class="text-clinical-data text-rx">— steady release</span>
+          </div>
+          <GlucoseCurve variant="flat" label={false} />
+          <div class="grid grid-cols-3 gap-2 mt-6 text-clinical-data text-ink-soft">
+            <div><span class="block">7:00</span><span class="text-ink-soft/60">Eat</span></div>
+            <div><span class="block">9:30</span><span class="text-ink-soft/60">Still steady</span></div>
+            <div><span class="block">1:00</span><span class="text-ink-soft/60">Lunch — hungry</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ░░░░░░░░░░░░░░░░░░ DIETITIANS — full-bleed thumbnails ░░░░░░░░░░░░░░░░░░ -->
+  <section class="bg-paper border-b border-rule">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-16 md:py-24">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-8 mb-12">
+        <div class="md:col-span-7">
+          <div class="flex items-center gap-3 text-label-caps text-ink-soft mb-5">
+            
+            <span>The team</span>
+          </div>
+          <h2 class="text-display-xl text-ink leading-[0.92]">
+            The person who wrote your plan <span class="italic font-display">is</span> the person who plates it.
+          </h2>
+        </div>
+        <p class="md:col-span-4 md:col-start-9 flex items-end text-body-md text-ink-soft">
+          Registered, accredited, on the floor every morning. No outsourced telehealth. No anonymous wellness coach.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-5">
+        {dietitians.map((d, i) => {
+          const di = responsiveUnsplash(d.photo, "portrait");
+          return (
+          <a href="/team" class="group relative overflow-hidden bg-paper-2 aspect-[3/4]">
+            <img
+              src={di.src}
+              srcset={di.srcset}
+              sizes={di.sizes}
+              alt={d.photoAlt}
+              width="480"
+              height="640"
+              loading="lazy"
+              decoding="async"
+              class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/0 to-ink/0"></div>
+            <div class="absolute inset-x-0 bottom-0 p-4 md:p-5 text-on-dark">
+              <div class="text-label-caps text-accent mb-2">0{i + 1}</div>
+              <div class="text-display-md leading-[0.95]">{d.name.split(" ")[0]}</div>
+              <div class="text-body-sm text-on-dark/75 mt-1">{d.focus[0]}</div>
+            </div>
+          </a>
+        );
+        })}
+      </div>
+
+      <div class="mt-8 flex justify-end">
+        <a href="/team" class="text-label-caps text-rx hover:underline underline-offset-4">Read the bios →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ░░░░░░░░░░░░░░░░░░ CASE NOTES — testimonials styled as Rx-pad slips ░░░░░░░░░░░░░░░░░░ -->
+  <section class="bg-card border-b border-rule">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-16 md:py-24">
+      <div class="flex items-center gap-3 text-label-caps text-ink-soft mb-5">
+        
+        <span>Case notes</span>
+      </div>
+      <h2 class="text-display-xl text-ink leading-[0.92] mb-12 max-w-3xl">
+        Mornings that <span class="italic font-display">stopped</span> being a fight.
+      </h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-7">
+        {testimonials.map((t, i) => (
+          <blockquote class={`bg-paper border border-rule p-6 md:p-7 flex flex-col gap-4 animate-fade-up delay-${(i + 1) * 100}`}>
+            <div class="flex items-baseline justify-between text-label-caps text-ink-soft border-b border-rule pb-2.5">
+              <span>Case · 0{i + 1}</span>
+              <span class="tabular">{["6 wks", "3 mos", "5 mos"][i]}</span>
+            </div>
+            <p class="text-headline-md text-ink leading-[1.15] font-display">"{t.quote}"</p>
+            <footer class="border-t border-rule pt-4 mt-auto">
+              <div class="text-clinical-data text-ink">— {t.name}</div>
+              <div class="text-body-sm text-ink-soft">{t.detail}</div>
+              <div class="font-hand text-rx text-2xl mt-2 -rotate-1 origin-left">{["P. Naidu", "T. Reilly", "A. Koh"][i]}</div>
+              <div class="text-label-caps text-ink-soft/70 mt-0.5">Prescribed by</div>
+            </footer>
+          </blockquote>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ░░░░░░░░░░░░░░░░░░ FINAL CTA ░░░░░░░░░░░░░░░░░░ -->
+  <section class="bg-ink text-on-dark border-b border-rule">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-20 md:py-32 grid grid-cols-1 md:grid-cols-12 gap-10 items-end">
+      <div class="md:col-span-8">
+        <div class="flex items-center gap-3 text-label-caps text-accent mb-8">
+          
+          <span>Book your consult</span>
+        </div>
+        <h2 class="text-display-xxl text-on-dark leading-[0.86]">
+          One consult.<br />
+          A <span class="italic font-display">month</span> of breakfasts.
+        </h2>
+      </div>
+      <div class="md:col-span-4 flex flex-col gap-5">
+        <p class="text-body-lg text-on-dark/75">Your dietitian reads your notes before you arrive. Come hungry. Bring your questions.</p>
+        <a href="/book" class="inline-flex items-center justify-between gap-3 bg-accent text-ink px-7 py-5 text-label-caps hover:bg-on-dark transition-colors">
+          <span>Book consult — A$ 95</span>
+          <span>→</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</Layout>

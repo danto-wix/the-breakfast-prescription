@@ -1,0 +1,42 @@
+---
+// The "script line" — a small hand-drawn glucose-curve SVG that lives under each
+// dish photo on the flip card. Two variants:
+//   - "spike": what a typical cafe breakfast does — sharp peak, crash
+//   - "flat":  what a dietitian-mapped plate does — gentle wave, no crash
+interface Props {
+  variant?: "flat" | "spike";
+  class?: string;
+  label?: boolean;
+}
+const { variant = "flat", class: className = "", label = true } = Astro.props;
+
+const path =
+  variant === "flat"
+    ? "M0 22 Q15 18 28 19 T56 20 T92 19 T128 20"
+    : "M0 24 Q10 22 18 21 T28 12 Q34 6 42 14 T70 26 T128 24";
+---
+
+<div class={`flex items-center gap-2 text-rx ${className}`}>
+  <svg
+    width="128"
+    height="28"
+    viewBox="0 0 128 28"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.25"
+    stroke-linecap="round"
+    aria-hidden="true"
+    class="overflow-visible"
+  >
+    <path d={path} />
+    {/* Time-axis ticks — give it a chart-paper feel */}
+    {[16, 48, 80, 112].map((x) => (
+      <line x1={x} y1="26" x2={x} y2="28" stroke="currentColor" stroke-width="0.75" opacity="0.5" />
+    ))}
+  </svg>
+  {label && (
+    <span class="text-label-caps text-ink-soft whitespace-nowrap" style="font-size:0.6rem">
+      {variant === "flat" ? "Steady curve" : "Typical spike"}
+    </span>
+  )}
+</div>

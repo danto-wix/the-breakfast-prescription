@@ -1,0 +1,292 @@
+---
+import Layout from "../layouts/Layout.astro";
+import RxEyebrow from "../components/site/RxEyebrow.astro";
+import { getAvailableSlots } from "../lib/wix-bookings";
+import { responsiveUnsplash } from "../lib/unsplash";
+
+const sideImg = responsiveUnsplash("https://images.unsplash.com/photo-1495474472287-4d71bcdd2085", "thumb");
+
+// Server-side: fetch real availability from Wix Bookings.
+// Falls back to plausible static slots if no service is set up yet.
+const { slots, serviceName, usingFallback } = await getAvailableSlots(6);
+
+// Show success state after a successful booking flow
+const confirmed = Astro.url.searchParams.get("ok") === "1" || Astro.url.searchParams.get("confirmed") === "1";
+const confirmedName = Astro.url.searchParams.get("name");
+const confirmedWhen = Astro.url.searchParams.get("when");
+---
+
+<Layout title="Book a consult" description="Book your initial 45-minute consult with a registered dietitian." showMobileBookBar={false}>
+  <section class="bg-paper border-b border-rule">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-10 md:py-14">
+      <RxEyebrow number="08" label="Book a consult" class="mb-5 max-w-md" />
+      <h1 class="text-display-lg text-ink leading-[0.95] mb-3">Write your prescription.</h1>
+      <p class="text-body-lg text-ink-soft max-w-2xl">
+        Pick a time. Tell us a little. Your dietitian reads your notes before you arrive.
+      </p>
+    </div>
+  </section>
+
+  {confirmed && (
+    <section id="confirmation" class="bg-ink text-on-dark border-b border-rule">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-10 py-14 md:py-20">
+        <div class="text-label-caps text-accent mb-3">Booked · {confirmedWhen}</div>
+        <h2 class="text-display-lg text-on-dark mb-4 leading-[1]">You're booked{confirmedName ? `, ${confirmedName.split(" ")[0]}` : ""}.</h2>
+        <p class="text-body-lg text-on-dark/85 max-w-2xl">
+          Your dietitian will read your notes before you arrive. Come hungry and bring your questions. We'll email the confirmation in the next few minutes.
+        </p>
+        <a href="/menu" class="inline-flex items-center gap-2 mt-6 text-label-caps text-accent hover:underline underline-offset-4">
+          See the menu while you wait →
+        </a>
+      </div>
+    </section>
+  )}
+
+  <section class="bg-paper py-10 md:py-16 border-b border-rule">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 grid grid-cols-1 lg:grid-cols-3 gap-10">
+
+      <!-- FORM -->
+      <form
+        id="consult-form"
+        action="/api/create-booking"
+        method="POST"
+        class="lg:col-span-2 bg-card border border-rule p-6 md:p-8 grid grid-cols-1 gap-8"
+        novalidate
+      >
+        <input type="hidden" name="slotId" id="slot-id" value="" />
+
+        <!-- Banner — shows when no slot is selected -->
+        <div
+          id="slot-warning"
+          role="alert"
+          class="hidden bg-rx/10 border border-rx text-rx text-body-sm px-4 py-3"
+        >
+          Pick a time from "Available this week" on the right before continuing.
+        </div>
+
+        <fieldset class="grid gap-4">
+          <legend class="flex items-baseline gap-3 text-headline-md text-ink mb-1">
+            <span class="text-label-caps text-rx">01</span>
+            Select service
+          </legend>
+          <div class="grid sm:grid-cols-2 gap-3">
+            {[
+              { value: "initial", title: "Initial consult", meta: "60 mins · Comprehensive assessment and personalised plan.", price: "A$ 95" },
+              { value: "follow-up", title: "Follow-up consult", meta: "30 mins · For returning clients only.", price: "A$ 60" },
+            ].map((svc, i) => (
+              <label class="flex items-start gap-3 border border-rule p-4 hover:border-ink cursor-pointer has-[:checked]:border-rx has-[:checked]:bg-paper-2">
+                <input type="radio" name="service" value={svc.value} required class="mt-1.5 accent-ink" checked={i === 0} />
+                <span class="flex-1">
+                  <span class="flex items-baseline justify-between gap-2">
+                    <span class="text-headline-sm text-ink">{svc.title}</span>
+                    <span class="text-clinical-data text-ink">{svc.price}</span>
+                  </span>
+                  <span class="block text-body-sm text-ink-soft mt-1">{svc.meta}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset class="grid gap-3">
+          <legend class="flex items-baseline gap-3 text-headline-md text-ink mb-1">
+            <span class="text-label-caps text-rx">02</span>
+            Primary focus
+          </legend>
+          <p class="text-body-sm text-ink-soft">Select all that apply. We pair you with the dietitian whose focus matches yours.</p>
+          <div class="flex flex-wrap gap-2 pt-1">
+            {["Glucose · Prediabetes", "Energy & Fatigue", "Hormonal · PCOS", "Sports & Performance", "Gut Health", "General Wellness", "Intuitive Eating"].map((g) => (
+              <label class="cursor-pointer">
+                <input type="checkbox" name="goalFocus" value={g} class="peer sr-only" />
+                <span class="block px-3 py-1.5 border border-rule text-label-caps text-ink peer-checked:bg-ink peer-checked:text-on-dark peer-checked:border-ink">{g}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <legend class="flex items-baseline gap-3 text-headline-md text-ink mb-1 col-span-full">
+            <span class="text-label-caps text-rx">03</span>
+            About you
+          </legend>
+          <label class="flex flex-col gap-1.5">
+            <span class="text-label-caps text-ink-soft">Name</span>
+            <input type="text" name="name" required autocomplete="name" class="border border-rule bg-paper px-3 py-2.5 focus:outline-none focus:border-rx" />
+          </label>
+          <label class="flex flex-col gap-1.5">
+            <span class="text-label-caps text-ink-soft">Email</span>
+            <input type="email" name="email" required autocomplete="email" class="border border-rule bg-paper px-3 py-2.5 focus:outline-none focus:border-rx" />
+          </label>
+          <label class="flex flex-col gap-1.5">
+            <span class="text-label-caps text-ink-soft">Phone</span>
+            <input type="tel" name="phone" autocomplete="tel" class="border border-rule bg-paper px-3 py-2.5 focus:outline-none focus:border-rx" />
+          </label>
+          <label class="flex flex-col gap-1.5">
+            <span class="text-label-caps text-ink-soft">Preferred mornings</span>
+            <select name="preferredMornings" class="border border-rule bg-paper px-3 py-2.5 focus:outline-none focus:border-rx">
+              <option>Weekdays before 9am</option>
+              <option>Weekdays 9–11am</option>
+              <option>Weekends</option>
+              <option>I'm flexible</option>
+            </select>
+          </label>
+        </fieldset>
+
+        <label class="flex flex-col gap-1.5">
+          <span class="flex items-baseline gap-3 text-headline-md text-ink mb-1">
+            <span class="text-label-caps text-rx">04</span>
+            Brief notes
+          </span>
+          <span class="text-body-sm text-ink-soft mb-1">Allergies, referrals, bloods, or anything specific you'd like your dietitian to know.</span>
+          <textarea name="notes" rows="4" class="border border-rule bg-paper px-3 py-2.5 focus:outline-none focus:border-rx"></textarea>
+        </label>
+
+        <p class="text-body-sm text-ink-soft border-l-2 border-rx pl-3 italic">
+          Your consult notes stay between you and your dietitian. No diet talk, no judgement — just a plan that fits your mornings.
+        </p>
+
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3 sm:justify-between">
+          <div id="picked-slot-summary" class="text-clinical-data text-ink-soft">
+            No time selected yet
+          </div>
+          <button id="submit-btn" type="submit" class="bg-ink text-on-dark px-6 py-3.5 text-label-caps hover:bg-rx transition-colors inline-flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+            <span>Continue to scheduling →</span>
+          </button>
+        </div>
+      </form>
+
+      <!-- AVAILABILITY -->
+      <aside class="flex flex-col gap-6">
+        <div class="bg-card border border-rule p-6">
+          <div class="flex items-baseline justify-between mb-3">
+            <span class="text-label-caps text-rx">Available this week</span>
+            <span class="text-label-caps text-ink-soft">{usingFallback ? "Sample" : "Live"}</span>
+          </div>
+          {serviceName && (
+            <p class="text-body-sm text-ink-soft mb-4">{serviceName}</p>
+          )}
+          <ul id="slot-list" class="grid grid-cols-2 gap-2 text-clinical-data" role="listbox" aria-label="Available consult times">
+            {slots.map((s) => (
+              <li>
+                <button
+                  type="button"
+                  data-slot-id={s.id}
+                  data-day={s.dayLabel}
+                  data-time={s.timeLabel}
+                  role="option"
+                  aria-selected="false"
+                  class="slot-btn w-full text-left border border-rule bg-paper px-3 py-2.5 transition-colors hover:border-ink"
+                >
+                  <span class="block text-ink-soft text-[11px]">{s.dayLabel}</span>
+                  <span class="block text-ink font-semibold">{s.timeLabel}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          {slots.length === 0 && (
+            <p class="text-body-sm text-ink-soft py-4">No slots available right now. Email <a href="mailto:hello@thebreakfastprescription.com.au" class="text-rx">hello@thebreakfastprescription.com.au</a>.</p>
+          )}
+          <p class="text-body-sm text-ink-soft mt-4">
+            {usingFallback
+              ? "These are sample slots. The cafe's Wix Bookings calendar will replace them once a service is set up."
+              : "Live calendar via Wix Bookings. We'll confirm by email in a few minutes."}
+          </p>
+        </div>
+
+        <div class="border border-rule">
+          <img
+            src={sideImg.src}
+            srcset={sideImg.srcset}
+            sizes={sideImg.sizes}
+            alt="Notebook, pen, and a flat white on a wooden cafe table"
+            width="480"
+            height="320"
+            loading="lazy"
+            decoding="async"
+            class="w-full h-44 object-cover"
+          />
+          <div class="p-5 bg-card">
+            <div class="text-label-caps text-rx mb-2">What to expect</div>
+            <p class="text-body-sm text-ink-soft">
+              45 minutes with a registered dietitian. We'll talk goals, bloods, mornings — then build your month, on a plate.
+            </p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  const form = document.getElementById("consult-form") as HTMLFormElement | null;
+  const slotInput = document.getElementById("slot-id") as HTMLInputElement | null;
+  const slotList = document.getElementById("slot-list");
+  const summary = document.getElementById("picked-slot-summary");
+  const warning = document.getElementById("slot-warning");
+  const submitBtn = document.getElementById("submit-btn") as HTMLButtonElement | null;
+
+  // ─── Slot selection ────────────────────────────────────────────────────
+  function selectSlot(btn: HTMLButtonElement) {
+    if (!slotInput) return;
+    slotList?.querySelectorAll("button.slot-btn").forEach((el) => {
+      el.setAttribute("aria-selected", "false");
+      el.classList.remove("bg-ink", "text-on-dark", "border-ink");
+      el.classList.add("bg-paper", "border-rule");
+      const ds = (el as HTMLElement).querySelector(".text-ink-soft");
+      const tm = (el as HTMLElement).querySelector(".text-ink.font-semibold, .text-on-dark.font-semibold");
+      if (ds) (ds as HTMLElement).className = "block text-ink-soft text-[11px]";
+      if (tm) (tm as HTMLElement).className = "block text-ink font-semibold";
+    });
+
+    btn.setAttribute("aria-selected", "true");
+    btn.classList.remove("bg-paper", "border-rule");
+    btn.classList.add("bg-ink", "text-on-dark", "border-ink");
+    const dayEl = btn.querySelector("span.text-ink-soft");
+    const timeEl = btn.querySelector("span.text-ink.font-semibold");
+    if (dayEl) (dayEl as HTMLElement).className = "block text-on-dark/60 text-[11px]";
+    if (timeEl) (timeEl as HTMLElement).className = "block text-on-dark font-semibold";
+
+    slotInput.value = btn.dataset.slotId || "";
+    if (summary) summary.textContent = `Selected: ${btn.dataset.day} · ${btn.dataset.time}`;
+    warning?.classList.add("hidden");
+  }
+
+  slotList?.querySelectorAll("button.slot-btn").forEach((btn) => {
+    btn.addEventListener("click", () => selectSlot(btn as HTMLButtonElement));
+  });
+
+  // ─── Submit: fetch → redirect ─────────────────────────────────────────
+  form?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!slotInput?.value) {
+      warning?.classList.remove("hidden");
+      document.getElementById("slot-list")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    if (!submitBtn) return;
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = "<span>Booking your slot…</span>";
+
+    try {
+      const fd = new FormData(form);
+      const res = await fetch(form.action, {
+        method: "POST",
+        body: fd,
+        headers: { Accept: "application/json" },
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || "Could not create booking");
+      }
+      // Either redirect to Wix Bookings checkout OR to local confirmation
+      window.location.href = data.redirectUrl;
+    } catch (err: any) {
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = "<span>Continue to scheduling →</span>";
+      if (warning) {
+        warning.textContent = err.message || "Something went wrong. Please try again or email hello@thebreakfastprescription.com.au.";
+        warning.classList.remove("hidden");
+      }
+    }
+  });
+</script>
